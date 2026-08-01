@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Discord Max Speed - v9.0</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0e17;color:#00d4ff;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:30px 20px}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#0a0e17}
+::-webkit-scrollbar-thumb{background:#00d4ff44;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#00d4ff88}
+
+.container{max-width:580px;width:100%;background:linear-gradient(145deg,#0d1520,#0a111a);border-radius:20px;padding:28px 24px;border:1px solid #00d4ff22;box-shadow:0 20px 60px rgba(0,212,255,0.06),inset 0 1px 0 rgba(0,212,255,0.05)}
+
+/* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid #00d4ff15}
+.header-left{display:flex;align-items:center;gap:12px}
+
+.logo-img{width:44px;height:44px;border-radius:12px;object-fit:cover;border:2px solid #00d4ff30;box-shadow:0 4px 20px rgba(0,212,255,0.2);transition:transform 0.3s,box-shadow 0.3s;flex-shrink:0;background:#0d1520}
+.logo-img:hover{transform:scale(1.05) rotate(-3deg);box-shadow:0 6px 30px rgba(0,212,255,0.35)}
+
+.logo-img-default{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#00d4ff,#0066aa);color:#0a0e17;font-size:20px;font-weight:900;border:2px solid #00d4ff40;box-shadow:0 4px 20px rgba(0,212,255,0.2);flex-shrink:0}
+.logo-img-default:hover{transform:scale(1.05) rotate(-3deg);box-shadow:0 6px 30px rgba(0,212,255,0.35)}
+
+.header h1{font-size:20px;font-weight:700;letter-spacing:-0.5px;background:linear-gradient(135deg,#00d4ff,#66e0ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header h1 small{font-size:11px;font-weight:400;background:#00d4ff22;padding:2px 10px;border-radius:20px;-webkit-text-fill-color:#00d4ff;border:1px solid #00d4ff22}
+.badge{background:#00d4ff15;border:1px solid #00d4ff30;padding:4px 12px;border-radius:20px;font-size:10px;color:#00d4ff;letter-spacing:0.3px;display:flex;align-items:center;gap:5px}
+.badge::before{content:'';width:6px;height:6px;background:#00d4ff;border-radius:50%;display:inline-block;animation:pulse-dot 1.5s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:0.2}}
+
+/* FORM */
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:#00d4ffaa;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px}
+.form-group input,.form-group textarea{width:100%;padding:12px 14px;background:#0d1520;border:1px solid #00d4ff20;border-radius:12px;color:#e0f0ff;font-size:14px;transition:all 0.25s;font-family:inherit}
+.form-group input:focus,.form-group textarea:focus{outline:none;border-color:#00d4ff60;box-shadow:0 0 0 4px rgba(0,212,255,0.06)}
+.form-group textarea{resize:vertical;min-height:60px}
+.form-group input::placeholder{color:#00d4ff44}
+
+/* ROW */
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row .col{flex:1;min-width:130px}
+
+/* BUTTONS */
+.btn-group{display:flex;gap:10px;margin:18px 0 14px;flex-wrap:wrap}
+.btn{flex:1;min-width:80px;padding:13px 16px;border:none;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:6px;font-family:inherit}
+.btn-start{background:linear-gradient(135deg,#00d4ff,#0088cc);color:#0a0e17;box-shadow:0 4px 20px rgba(0,212,255,0.2)}
+.btn-start:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 30px rgba(0,212,255,0.3)}
+.btn-start:disabled{opacity:0.3;cursor:not-allowed}
+.btn-stop{background:linear-gradient(135deg,#ff4466,#cc0022);color:#fff;box-shadow:0 4px 20px rgba(255,68,102,0.2)}
+.btn-stop:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 30px rgba(255,68,102,0.3)}
+.btn-stop:disabled{opacity:0.3;cursor:not-allowed}
+.btn-test{background:#00d4ff18;color:#00d4ff;border:1px solid #00d4ff30}
+.btn-test:hover{background:#00d4ff28}
+.btn-clear{background:#ffffff08;color:#8899aa;border:1px solid #ffffff10}
+.btn-clear:hover{background:#ffffff15}
+
+/* STATUS BAR */
+.status-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#0d1520;border-radius:12px;border:1px solid #00d4ff15;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.status-badge{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.status-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.status-dot.idle{background:#445566}
+.status-dot.running{background:#00d4ff;animation:pulse-dot 0.6s infinite}
+.status-dot.error{background:#ff4466}
+.stat-item{display:flex;align-items:center;gap:6px;font-size:13px;color:#00d4ffaa}
+.stat-item .num{color:#00d4ff;font-weight:700;font-size:15px}
+.stat-item .label{color:#00d4ff66;font-size:11px}
+
+/* DETAIL LOG */
+.detail-log{background:#0d1520;border-radius:12px;border:1px solid #00d4ff15;padding:10px 14px;max-height:90px;overflow-y:auto;margin-bottom:14px;font-size:12px;line-height:1.7;color:#00d4ff88}
+.detail-log .entry{display:flex;gap:8px;border-bottom:1px solid #00d4ff06;padding:2px 0}
+.detail-log .entry .time{color:#00d4ff44;font-size:10px;white-space:nowrap}
+.detail-log .entry .msg{color:#00d4ffcc;word-break:break-word}
+
+/* CONSOLE */
+.console-wrap{background:#0d1520;border-radius:12px;border:1px solid #00d4ff15;overflow:hidden}
+.console-header{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#00d4ff08;border-bottom:1px solid #00d4ff10}
+.console-header span{font-size:11px;font-weight:600;color:#00d4ff66;text-transform:uppercase;letter-spacing:0.5px}
+.console-header .dot-group{display:flex;gap:6px}
+.console-header .dot{width:10px;height:10px;border-radius:50%;background:#445566}
+.console-header .dot.green{background:#00d4ff}
+.console-header .dot.yellow{background:#ffaa44}
+.console-header .dot.red{background:#ff4466}
+#console{height:150px;padding:12px 14px;font-family:'Consolas','JetBrains Mono',monospace;font-size:11px;line-height:1.8;overflow-y:auto;color:#00d4ffaa;background:#080c14}
+#console .log-line{display:block;padding:1px 0}
+#console .log-line .time{color:#00d4ff33;margin-right:8px}
+#console .log-line .tag{display:inline-block;font-weight:600;margin-right:6px;font-size:10px}
+#console .log-line .tag.SUCCESS{color:#00d4ff}
+#console .log-line .tag.ERROR{color:#ff4466}
+#console .log-line .tag.WARN{color:#ffaa44}
+#console .log-line .tag.INFO{color:#66aaff}
+#console .log-line .tag.SEND{color:#00d4ff}
+
+/* ERROR BOX */
+.notice-box{background:rgba(255,68,68,0.08);border:1px solid #ff446640;border-radius:12px;padding:12px 16px;margin-bottom:16px;display:none;align-items:center;gap:10px}
+.notice-box .text{color:#ff4466;font-size:13px;font-weight:500}
+
+/* RESPONSIVE */
+@media(max-width:480px){
+    .container{padding:16px}
+    .header h1{font-size:17px}
+    .btn-group .btn{font-size:12px;padding:11px 12px;min-width:60px}
+    .status-bar{flex-direction:column;align-items:stretch;gap:6px}
+    .stat-item{justify-content:center}
+    .logo-img{width:36px;height:36px}
+    .logo-img-default{width:36px;height:36px;font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-left">
+            <img class="logo-img" id="logoImage" 
+                 src="https://i.imgur.com/your-logo.png" 
+                 alt="Logo" 
+                 onerror="this.style.display='none';document.getElementById('logoFallback').style.display='flex'">
+            <div class="logo-img-default" id="logoFallback" style="display:none;">H2K</div>
+            <h1>Tools Spam<small>v9.0</small></h1>
+        </div>
+        <div class="badge">🔰H2K</div>
+    </div>
+
+    <!-- ERROR -->
+    <div class="notice-box" id="errorBox">
+        <span class="text" id="errorText">❌ LỖI</span>
+    </div>
+
+    <!-- FORM -->
+    <div class="form-group">
+        <label>🔑 Token</label>
+        <input id="token" type="password" placeholder="Nhập token Discord..." value="">
+    </div>
+
+    <div class="form-group">
+        <label>📌 Channel ID</label>
+        <input id="channel" placeholder="Nhập Channel ID..." value="">
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="form-group">
+                <label>⏱️ Delay (ms)</label>
+                <input id="delay" type="number" value="500" min="0">
+            </div>
+        </div>
+        <div class="col" style="flex:2">
+            <div class="form-group">
+                <label>📝 Nội dung</label>
+                <input id="message" placeholder="Nội dung tin nhắn..." value="ANH EM H2K BA RO">
+            </div>
+        </div>
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="btn-group">
+        <button class="btn btn-start" id="startBtn" onclick="startSpam()">▶ SPAM</button>
+        <button class="btn btn-stop" id="stopBtn" onclick="stopSpam()" disabled>⏹ DỪNG</button>
+        <button class="btn btn-test" onclick="testToken()">🔑 TEST</button>
+        <button class="btn btn-clear" onclick="clearConsole()">🗑️ XÓA</button>
+    </div>
+
+    <!-- STATUS BAR -->
+    <div class="status-bar">
+        <div class="status-badge">
+            <span class="status-dot idle" id="statusDot"></span>
+            <span id="statusText">IDLE</span>
+        </div>
+        <div class="stat-item">
+            <span class="label">Đã gửi</span>
+            <span class="num" id="count">0</span>
+        </div>
+        <div class="stat-item">
+            <span class="label">Tốc độ</span>
+            <span class="num" id="speedDisplay">0</span>
+            <span class="label">msg/s</span>
+        </div>
+    </div>
+
+    <!-- DETAIL LOG -->
+    <div class="detail-log" id="detailLog">
+        <div class="entry"><span class="time">[SYSTEM]</span><span class="msg">📊 Log chi tiết sẽ hiển thị ở đây...</span></div>
+    </div>
+
+    <!-- CONSOLE -->
+    <div class="console-wrap">
+        <div class="console-header">
+            <span>📋 Console</span>
+            <div class="dot-group">
+                <span class="dot green"></span>
+                <span class="dot yellow"></span>
+                <span class="dot red"></span>
+            </div>
+        </div>
+        <div id="console"><span class="log-line"><span class="time">[SYSTEM]</span><span class="tag INFO">INFO</span> MAX SPEED v9.0 đã sẵn sàng</span></div>
+    </div>
+
+</div>
+
+<script>
+// ============================================================
+// DISCORD MAX SPEED v9.0
+// ============================================================
+
+// LOGO
+const LOGO_URL = 'https://sf-static.upanhlaylink.com/img/image_20260801a0cf58c3bbb3996d96148803e76f3e13.jpg';
+const LOGO_BASE64 = '';
+
+function uploadLogo() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const img = document.getElementById('logoImage');
+                img.src = ev.target.result;
+                img.style.display = 'block';
+                document.getElementById('logoFallback').style.display = 'none';
+                try {
+                    localStorage.setItem('customLogo', ev.target.result);
+                } catch(e) {}
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+    input.click();
+}
+
+function loadSavedLogo() {
+    try {
+        const saved = localStorage.getItem('customLogo');
+        if (saved) {
+            const img = document.getElementById('logoImage');
+            img.src = saved;
+            img.style.display = 'block';
+            document.getElementById('logoFallback').style.display = 'none';
+            return true;
+        }
+    } catch(e) {}
+    return false;
+}
+
+function initLogo() {
+    const img = document.getElementById('logoImage');
+    const fallback = document.getElementById('logoFallback');
+    if (loadSavedLogo()) return;
+    if (LOGO_BASE64) {
+        img.src = LOGO_BASE64;
+        img.style.display = 'block';
+        fallback.style.display = 'none';
+        return;
+    }
+    img.src = LOGO_URL;
+    img.style.display = 'block';
+    fallback.style.display = 'none';
+    img.onerror = function() {
+        img.style.display = 'none';
+        fallback.style.display = 'flex';
+    };
+}
+
+document.addEventListener('DOMContentLoaded', initLogo);
+document.getElementById('logoImage').addEventListener('dblclick', uploadLogo);
+document.getElementById('logoFallback').addEventListener('dblclick', uploadLogo);
+
+// ============================================================
+// CORE
+// ============================================================
+
+let isSpamming = false;
+let msgCount = 0;
+let speedSamples = [];
+let spamInterval = null;
+let isRunning = false;
+let proxyEnabled = true;
+let proxyList = [];
+let currentProxyIndex = 0;
+
+const DEFAULT_PROXIES = [
+    { host: '103.152.112.120', port: 8080 },
+    { host: '103.152.112.157', port: 8080 },
+    { host: '103.152.112.158', port: 8080 },
+    { host: '103.152.112.169', port: 8080 },
+    { host: '103.152.112.178', port: 8080 }
+];
+
+const CORS_PROXIES = [
+    'https://corsproxy.io/?',
+    'https://api.allorigins.win/raw?url=',
+    'https://cors-anywhere.herokuapp.com/',
+    'https://proxy.cors.sh/',
+    'https://thingproxy.freeboard.io/fetch/'
+];
+
+const USER_AGENTS = [
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/121.0'
+];
+
+const C = document.getElementById('console');
+const detailLog = document.getElementById('detailLog');
+const statusDot = document.getElementById('statusDot');
+const statusText = document.getElementById('statusText');
+const countEl = document.getElementById('count');
+const speedEl = document.getElementById('speedDisplay');
+const errorBox = document.getElementById('errorBox');
+const errorText = document.getElementById('errorText');
+
+// ==================== LOG ====================
+function log(m, t='INFO') {
+    const time = new Date().toLocaleTimeString();
+    const tagMap = { 'INFO':'INFO', 'SUCCESS':'SUCCESS', 'ERROR':'ERROR', 'WARN':'WARN', 'SEND':'SEND' };
+    const tag = tagMap[t] || 'INFO';
+    const line = document.createElement('span');
+    line.className = 'log-line';
+    line.innerHTML = `<span class="time">[${time}]</span><span class="tag ${tag}">${tag}</span> ${m}`;
+    C.appendChild(line);
+    C.scrollTop = C.scrollHeight;
+    if (C.children.length > 80) C.removeChild(C.firstChild);
+
+    const entry = document.createElement('div');
+    entry.className = 'entry';
+    entry.innerHTML = `<span class="time">[${time}]</span><span class="msg">${m}</span>`;
+    detailLog.appendChild(entry);
+    detailLog.scrollTop = detailLog.scrollHeight;
+    if (detailLog.children.length > 30) detailLog.removeChild(detailLog.firstChild);
+}
+
+function showError(msg) {
+    errorBox.style.display = 'flex';
+    errorText.textContent = '❌ ' + msg;
+    setTimeout(() => { errorBox.style.display = 'none'; }, 6000);
+}
+
+function setStatus(state, label) {
+    statusDot.className = 'status-dot ' + state;
+    statusText.textContent = label || state.toUpperCase();
+}
+
+function clearConsole() {
+    C.innerHTML = `<span class="log-line"><span class="time">[SYSTEM]</span><span class="tag INFO">INFO</span> Đã xóa log</span>`;
+    detailLog.innerHTML = `<div class="entry"><span class="time">[SYSTEM]</span><span class="msg">📊 Log đã được xóa...</span></div>`;
+    log('🗑️ Đã xóa log', 'WARN');
+}
+
+// ==================== PROTECTION ====================
+function getRandomUserAgent() {
+    return USER_AGENTS[Math.floor(Math.random() * USER_AGENTS.length)];
+}
+
+function getRandomHeaders() {
+    return {
+        'User-Agent': getRandomUserAgent(),
+        'Accept': 'application/json, text/plain, */*',
+        'Accept-Language': 'en-US,en;q=0.9,vi;q=0.8',
+        'Accept-Encoding': 'gzip, deflate, br',
+        'Connection': 'keep-alive',
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache',
+        'Sec-Fetch-Dest': 'empty',
+        'Sec-Fetch-Mode': 'cors',
+        'Sec-Fetch-Site': 'cross-site',
+        'X-Requested-With': 'XMLHttpRequest'
+    };
+}
+
+function blockWebRTC() {
+    try {
+        const originalRTCPeerConnection = window.RTCPeerConnection;
+        window.RTCPeerConnection = function() {
+            const pc = new originalRTCPeerConnection(arguments);
+            pc.onicecandidate = function(e) {
+                if (e.candidate && e.candidate.candidate) {
+                    if (!e.candidate.candidate.includes('typ relay')) {
+                        e.candidate = null;
+                    }
+                }
+            };
+            return pc;
+        };
+        window.RTCPeerConnection.prototype = originalRTCPeerConnection.prototype;
+    } catch(e) {}
+}
+
+function blockFingerprinting() {
+    try {
+        const originalToDataURL = HTMLCanvasElement.prototype.toDataURL;
+        HTMLCanvasElement.prototype.toDataURL = function(type) {
+            const context = this.getContext('2d');
+            if (context) {
+                const imageData = context.getImageData(0, 0, this.width, this.height);
+                for (let i = 0; i < imageData.data.length; i += 4) {
+                    imageData.data[i] += Math.floor(Math.random() * 2);
+                }
+                context.putImageData(imageData, 0, 0);
+            }
+            return originalToDataURL.call(this, type);
+        };
+        const originalGetParameter = WebGLRenderingContext.prototype.getParameter;
+        WebGLRenderingContext.prototype.getParameter = function(param) {
+            if (param === 37445) return 'Intel Inc.';
+            if (param === 37446) return 'Intel Iris OpenGL Engine';
+            return originalGetParameter.call(this, param);
+        };
+    } catch(e) {}
+}
+
+// ==================== PROXY ====================
+async function initProxy() {
+    proxyEnabled = true;
+    blockWebRTC();
+    blockFingerprinting();
+    await fetchMultipleProxies();
+}
+
+async function fetchMultipleProxies() {
+    const proxySources = [
+        'https://api.proxyscrape.com/v2/?request=displayproxies&protocol=http&timeout=10000&country=all&ssl=all&anonymity=all',
+        'https://api.proxyscrape.com/v2/?request=displayproxies&protocol=socks4&timeout=10000&country=all&ssl=all&anonymity=all',
+        'https://api.proxyscrape.com/v2/?request=displayproxies&protocol=socks5&timeout=10000&country=all&ssl=all&anonymity=all'
+    ];
+    let allProxies = [];
+    for (const source of proxySources) {
+        try {
+            const response = await fetch(source);
+            if (response.ok) {
+                const text = await response.text();
+                const proxies = text.split('\n')
+                    .filter(line => line.trim())
+                    .map(line => {
+                        const [host, port] = line.split(':');
+                        return { host, port: parseInt(port) || 8080 };
+                    })
+                    .filter(p => p.host && p.port && p.port > 0);
+                allProxies = allProxies.concat(proxies);
+            }
+        } catch(e) { continue; }
+    }
+    if (allProxies.length > 0) {
+        proxyList = allProxies.sort(() => Math.random() - 0.5);
+    } else {
+        proxyList = DEFAULT_PROXIES;
+    }
+}
+
+function getNextProxy() {
+    if (proxyList.length === 0) return null;
+    const proxy = proxyList[currentProxyIndex];
+    currentProxyIndex = (currentProxyIndex + 1) % proxyList.length;
+    return proxy;
+}
+
+async function fetchWithProxy(url, options = {}) {
+    const maxRetries = 3;
+    for (let attempt = 0; attempt < maxRetries; attempt++) {
+        try {
+            for (const proxyUrl of CORS_PROXIES) {
+                try {
+                    const controller = new AbortController();
+                    const timeout = setTimeout(() => controller.abort(), 15000);
+                    const headers = { ...getRandomHeaders(), ...options.headers, 'Origin': window.location.origin, 'X-Requested-With': 'XMLHttpRequest' };
+                    const response = await fetch(proxyUrl + encodeURIComponent(url), {
+                        ...options,
+                        signal: controller.signal,
+                        headers: headers,
+                        mode: 'cors'
+                    });
+                    clearTimeout(timeout);
+                    if (response.ok) return response;
+                } catch(e) { continue; }
+            }
+            const proxy = getNextProxy();
+            if (proxy) {
+                try {
+                    const response = await fetch(url, {
+                        ...options,
+                        mode: 'cors',
+                        headers: {
+                            ...getRandomHeaders(),
+                            ...options.headers,
+                            'Proxy-Connection': 'keep-alive',
+                            'X-Forwarded-For': `${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`
+                        }
+                    });
+                    if (response.ok) return response;
+                } catch(e) { continue; }
+            }
+            await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
+        } catch(e) { continue; }
+    }
+    return fetch(url, {
+        ...options,
+        headers: {
+            ...getRandomHeaders(),
+            ...options.headers,
+            'X-Forwarded-For': `${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`
+        }
+    });
+}
+
+// ==================== SEND DISCORD ====================
+async function sendDiscord(token, channelId, content) {
+    try {
+        const url = `https://discord.com/api/v9/channels/${channelId}/messages`;
+        const headers = {
+            'Authorization': token,
+            'Content-Type': 'application/json',
+            'User-Agent': getRandomUserAgent(),
+            'Accept': 'application/json',
+            'Accept-Language': 'en-US,en;q=0.9',
+            'Origin': 'https://discord.com',
+            'Referer': 'https://discord.com/channels/@me',
+            'X-Requested-With': 'XMLHttpRequest',
+            'Sec-Fetch-Dest': 'empty',
+            'Sec-Fetch-Mode': 'cors',
+            'Sec-Fetch-Site': 'same-origin'
+        };
+        const body = JSON.stringify({ 
+            content: content.slice(0, 2000),
+            nonce: Date.now().toString() + Math.random().toString(36).substring(2)
+        });
+        const response = await fetchWithProxy(url, { method: 'POST', headers, body });
+        if (response.status === 200 || response.status === 201) return { success: true };
+        if (response.status === 429) {
+            const data = await response.json();
+            return { success: false, rateLimit: true, wait: data.retry_after || 2 };
+        }
+        if (response.status === 401) return { success: false, error: 'TOKEN_INVALID' };
+        if (response.status === 403) return { success: false, error: 'FORBIDDEN' };
+        if (response.status === 404) return { success: false, error: 'CHANNEL_NOT_FOUND' };
+        return { success: false, error: `HTTP_${response.status}` };
+    } catch(e) {
+        return { success: false, error: e.message };
+    }
+}
+
+// ==================== TEST TOKEN ====================
+async function testToken() {
+    const token = document.getElementById('token').value.trim();
+    if (!token) { showError('Nhập token!'); log('❌ Nhập token!', 'ERROR'); return; }
+    log('🔍 Đang kiểm tra token...', 'INFO');
+    try {
+        const headers = { 'Authorization': token, 'User-Agent': getRandomUserAgent(), 'Accept': 'application/json' };
+        const r = await fetchWithProxy('https://discord.com/api/v9/users/@me', { headers });
+        if (r.status === 200) {
+            const data = await r.json();
+            log(`✅ Token hợp lệ! ${data.username}#${data.discriminator} (${data.id})`, 'SUCCESS');
+            showError(`✅ Token hợp lệ! ${data.username}`);
+        } else if (r.status === 401) {
+            log('❌ Token không hợp lệ!', 'ERROR');
+            showError('Token không hợp lệ!');
+        } else {
+            log(`⚠️ Lỗi ${r.status}`, 'WARN');
+            showError(`Lỗi ${r.status}`);
+        }
+    } catch(e) {
+        log(`❌ Lỗi kết nối: ${e.message}`, 'ERROR');
+        showError(`Lỗi kết nối: ${e.message}`);
+    }
+}
+
+// ==================== SPAM LOOP ====================
+async function spamLoop() {
+    const token = document.getElementById('token').value.trim();
+    const channel = document.getElementById('channel').value.trim();
+    const content = document.getElementById('message').value || 'Spam!';
+    const delay = parseInt(document.getElementById('delay').value) || 0;
+
+    if (!token) { showError('Nhập token!'); log('❌ Nhập token!', 'ERROR'); stopSpam(); return; }
+    if (!channel) { showError('Nhập Channel ID!'); log('❌ Nhập Channel ID!', 'ERROR'); stopSpam(); return; }
+    if (!isRunning) return;
+
+    const result = await sendDiscord(token, channel, content);
+
+    if (result.success) {
+        msgCount++;
+        countEl.textContent = msgCount;
+        const now = Date.now();
+        speedSamples.push({ time: now, count: msgCount });
+        speedSamples = speedSamples.filter(s => now - s.time < 1000);
+        if (speedSamples.length > 1) {
+            const f = speedSamples[0], l = speedSamples[speedSamples.length - 1];
+            const dt = (l.time - f.time) / 1000;
+            if (dt > 0) speedEl.textContent = Math.round((l.count - f.count) / dt);
+        }
+        if (msgCount % 5 === 0) log(`✅ Đã gửi ${msgCount} tin`, 'SUCCESS');
+    } else if (result.rateLimit) {
+        log(`⏸️ Rate limit - đợi ${result.wait}s`, 'WARN');
+        await new Promise(r => setTimeout(r, result.wait * 1000));
+        if (isRunning) await spamLoop();
+        return;
+    } else if (result.error === 'TOKEN_INVALID') {
+        log('❌ Token không hợp lệ!', 'ERROR');
+        showError('Token không hợp lệ!');
+        stopSpam();
+        return;
+    } else if (result.error === 'FORBIDDEN') {
+        log('❌ Không có quyền!', 'ERROR');
+        showError('Không có quyền gửi tin!');
+        stopSpam();
+        return;
+    } else if (result.error === 'CHANNEL_NOT_FOUND') {
+        log('❌ Channel không tồn tại!', 'ERROR');
+        showError('Channel không tồn tại!');
+        stopSpam();
+        return;
+    } else {
+        log(`⚠️ Lỗi: ${result.error}`, 'ERROR');
+    }
+
+    if (delay > 0 && isRunning) await new Promise(r => setTimeout(r, delay));
+}
+
+// ==================== START ====================
+async function startSpam() {
+    if (isRunning) { log('⚠️ Đang chạy rồi!', 'WARN'); return; }
+    const token = document.getElementById('token').value.trim();
+    const channel = document.getElementById('channel').value.trim();
+    if (!token) { showError('Nhập token!'); log('❌ Nhập token!', 'ERROR'); return; }
+    if (!channel) { showError('Nhập Channel ID!'); log('❌ Nhập Channel ID!', 'ERROR'); return; }
+
+    isRunning = true;
+    msgCount = 0;
+    speedSamples = [];
+    document.getElementById('startBtn').disabled = true;
+    document.getElementById('stopBtn').disabled = false;
+    setStatus('running', 'SPAMMING');
+    log('▶️ Bắt đầu spam!', 'SUCCESS');
+    log(`📌 Channel: ${channel}`, 'INFO');
+
+    while (isRunning) {
+        await spamLoop();
+        if (parseInt(document.getElementById('delay').value) === 0) {
+            await new Promise(r => setTimeout(r, 10));
+        }
+    }
+}
+
+// ==================== STOP ====================
+function stopSpam() {
+    if (!isRunning) return;
+    isRunning = false;
+    document.getElementById('startBtn').disabled = false;
+    document.getElementById('stopBtn').disabled = true;
+    setStatus('idle', 'IDLE');
+    log(`⏹️ Dừng spam. Tổng: ${msgCount}`, 'WARN');
+}
+
+// ==================== KEYBOARD ====================
+document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'Enter') {
+        e.preventDefault();
+        isRunning ? stopSpam() : startSpam();
+    }
+    if (e.key === 'Escape' && isRunning) stopSpam();
+});
+
+document.getElementById('token').addEventListener('change', testToken);
+document.getElementById('token').addEventListener('paste', () => setTimeout(testToken, 500));
+
+// ==================== INIT ====================
+log('😁 Xin chào', 'SUCCESS');
+initProxy();
+log('🔥 Tools spam discord đã sẵn sàng');
+log('🖼️ Cảm ơn đã sử dụng và tin tưởng');
+
+console.log('[H2K] Tools Spam v9.0 loaded.');
+</script>
+</body>
+  </html>
